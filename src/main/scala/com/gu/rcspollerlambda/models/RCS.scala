@@ -17,8 +17,6 @@ case class RightsBatch(
     lastPosition: Option[Long]
 )
 object RightsBatch extends Logging {
-  implicit val encoder: Encoder[RightsBatch] = deriveEncoder[RightsBatch]
-
   def apply(rcsRightsFeed: Elem): RightsBatch = {
     val tagsSets = rcsRightsFeed \ "tagSet"
     logger.info(s"Fetched ${tagsSets.length} tag sets")
@@ -65,8 +63,6 @@ object RightsBatch extends Logging {
     RightsBatch(rightsUpdates, lastPosition)
   }
 
-  private val THRALL_MESSAGE_TYPE: String = "upsert-rcs-rights"
-
   def toIdParamsWithJsonBodies(
       rightsBatch: Seq[RCSUpdate]
   ): Either[LambdaError, List[(String, Json)]] = {
@@ -88,9 +84,6 @@ object RightsBatch extends Logging {
       .toList
       .sequence
   }
-
-  private def nowISO8601 =
-    DateTime.now(DateTimeZone.UTC).toString(ISODateTimeFormat.dateTime())
 
   private def extractOptString(node: Node, fieldName: String): Option[String] =
     (node \ fieldName).text match {
@@ -118,9 +111,6 @@ object DateTimeFormatter {
 }
 
 case class RCSUpdate(tagSetId: Long, id: String, data: SyndicationRights)
-object RCSUpdate {
-  implicit val encoder: Encoder[RCSUpdate] = deriveEncoder[RCSUpdate]
-}
 
 case class SyndicationRights(
     published: Option[DateTime],
